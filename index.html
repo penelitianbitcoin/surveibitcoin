@@ -132,8 +132,8 @@ footer:after{content:"Dibuat untuk tujuan akademik";color:var(--purple)}
 .cta.ghost{background:transparent;border:1px solid rgba(184,168,255,.5);box-shadow:none;margin-left:10px}
 .cta.ghost:hover{background:rgba(146,116,255,.16);box-shadow:none}
 .hero-art.hdash{height:auto;display:block;position:relative;z-index:2}
-.hd-card{padding:40px 18px 18px;border:1px solid rgba(164,139,255,.32);border-radius:20px;background:rgba(10,13,33,.62);color:#f5f6ff}
-.hd-chip{position:absolute;top:-14px;left:-14px;z-index:3;max-width:215px;padding:9px 12px;border-radius:12px;background:#4a2a8f;border:1px solid rgba(184,168,255,.4);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.hd-card{padding:18px;border:1px solid rgba(164,139,255,.32);border-radius:20px;background:rgba(10,13,33,.62);color:#f5f6ff}
+.hd-chip{margin-top:14px;padding:10px 12px;border-radius:12px;background:#4a2a8f;border:1px solid rgba(184,168,255,.4)}
 .hd-chip b{display:block;font-size:.68rem;letter-spacing:.1em;color:#fff;margin-bottom:2px}
 .hd-chip span{display:block;font-size:.76rem;line-height:1.35;color:#e4dcff}
 .hd-tick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.8rem;color:#c8cce7}
@@ -142,8 +142,9 @@ footer:after{content:"Dibuat untuk tujuan akademik";color:var(--purple)}
 .hd-tick .dot{width:7px;height:7px;border-radius:50%;background:#45dfd0;box-shadow:0 0 10px #45dfd0}.hd-tick .dot.off{background:#69708e;box-shadow:none}
 .hd-card svg{display:block;width:100%;max-width:290px;margin:12px auto 0}
 .hd-leg{display:flex;justify-content:space-between;gap:8px;font-size:.76rem;margin-top:6px}
+#hd-btc .tradingview-widget-container{width:100%;min-height:110px}
 .hd-empty{color:#a6b0ce;font-size:.85rem;margin:14px 0 0}
-@media(max-width:760px){.topnav .links{display:none}.topnav .go{margin-left:auto}.hero-art.hdash{height:auto;margin-top:18px}.hd-chip{left:-6px}.cta.ghost{margin-left:0;margin-top:12px}}
+@media(max-width:760px){.topnav .links{display:none}.topnav .go{margin-left:auto}.hero-art.hdash{height:auto;margin-top:18px}.cta.ghost{margin-left:0;margin-top:12px}}
 </style>
 <script>document.documentElement.classList.add("js")</script>
 </head>
@@ -161,7 +162,7 @@ footer:after{content:"Dibuat untuk tujuan akademik";color:var(--purple)}
    <p class="lead">Kami meneliti apa yang mendorong anak muda membeli Bitcoin, apa dampaknya, dan seberapa jauh mereka belajar sebelum memulai. Hasil survei tampil di halaman ini.</p>
    <a class="cta" href="https://docs.google.com/forms/d/e/1FAIpQLSevIJ2Cbxr740Yle3zdWCJbz34MCxp-7Pmf_O4YLsoDfDiL2A/viewform" target="_blank" rel="noopener">Isi kuesioner <span aria-hidden="true">↗</span></a><a class="cta ghost" href="#hasil">Lihat hasil survei</a>
   </div>
-  <div class="hero-art hdash"><div class="hd-chip"><b>INSIGHT</b><span id="hd-insight">Memuat data...</span></div><div class="hd-card"><div class="hd-tick" id="hd-btc"><span class="dot off"></span>Memuat harga BTC...</div><div id="hd-gauge"></div></div></div>
+  <div class="hero-art hdash"><div class="hd-card"><div class="hd-tick" id="hd-btc"><span class="dot off"></span>Memuat harga BTC...</div><div id="hd-gauge"></div><div class="hd-chip"><b>INSIGHT</b><span id="hd-insight">Memuat data...</span></div></div></div>
  </header>
 
  <section class="intro" id="latar">
@@ -363,14 +364,23 @@ function heroDash(){
  const d=[["konten influencer",mean(7)],["potensi keuntungan tinggi",mean(8)]].filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1])[0];
  $("hd-insight").textContent=d?`Pendorong terbesar: ${d[0]}, skor ${fmt(d[1])} dari 5.`:"Menunggu data responden."}
 const tk={last:null,live:0};
-function showBTC(p,c){const el=$("hd-btc"),up=c>=0,old=tk.last;tk.last=p;el.dataset.ok=1;
+function showBTC(p,c){const el=$("hd-btc"),up=c>=0,old=tk.last;tk.last=p;tk.tv=0;el.dataset.ok=1;
  el.innerHTML=`<span class="dot"></span>BTC/IDR <b id="hd-px">Rp ${Math.round(p).toLocaleString("id-ID")}</b><span class="ch" style="color:${up?"#45dfd0":"#ff7a8a"}">${up?"▲":"▼"} ${Math.abs(c).toFixed(1).replace(".",",")}%</span>`;
  if(old!=null&&p!==old){const b=$("hd-px");b.style.color=p>old?"#45dfd0":"#ff7a8a";setTimeout(()=>{b.style.color=""},500)}}
+const jf=u=>Promise.race([fetch(u).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),7000))]);
+const BTC_SRC=[
+ ["Indodax",async()=>{const d=await jf("https://indodax.com/api/summaries"),l=+d.tickers.btc_idr.last,o=+(d.prices_24h.btcidr||d.prices_24h.btc_idr);if(!l)throw 0;return[l,o?(l-o)/o*100:0]}],
+ ["CoinGecko",async()=>{const d=(await jf("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=idr&include_24hr_change=true")).bitcoin;if(!d)throw 0;return[d.idr,d.idr_24h_change]}],
+ ["Binance",async()=>{const d=await jf("https://api.binance.com/api/v3/ticker/24hr?symbol=BTCIDR");if(!d.lastPrice)throw 0;return[+d.lastPrice,+d.priceChangePercent]}],
+ ["Coinbase",async()=>{const[x,fx]=await Promise.all([jf("https://api.exchange.coinbase.com/products/BTC-USD/stats"),jf("https://open.er-api.com/v6/latest/USD")]),r=fx.rates.IDR,l=+x.last,o=+x.open;if(!r||!l)throw 0;return[l*r,o?(l-o)/o*100:0]}]];
 async function pollBTC(){
- const srcs=[async()=>{const d=await(await fetch("https://api.binance.com/api/v3/ticker/24hr?symbol=BTCIDR")).json();if(!d.lastPrice)throw 0;return[+d.lastPrice,+d.priceChangePercent]},
-  async()=>{const d=(await(await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=idr&include_24hr_change=true")).json()).bitcoin;if(!d)throw 0;return[d.idr,d.idr_24h_change]}];
- for(const f of srcs){try{const[p,c]=await f();showBTC(p,c);return}catch(e){}}
- const el=$("hd-btc");if(!el.dataset.ok)el.innerHTML='<span class="dot off"></span>Harga BTC belum tersedia'}
+ try{const[n,p,c]=await Promise.any(BTC_SRC.map(([n,f])=>f().then(([p,c])=>[n,p,c],e=>{throw new Error(n+": "+(e&&e.message||e))})));showBTC(p,c);$("hd-btc").title="Sumber: "+n}
+ catch(e){console.warn("Ticker BTC gagal:\n"+((e&&e.errors)||[e]).map(x=>x.message).join("\n"));const el=$("hd-btc");if(!el.dataset.ok&&!tk.tv)mountTV()}}
+function mountTV(){const el=$("hd-btc");tk.tv=1;el.innerHTML="";
+ const w=document.createElement("div"),sc=document.createElement("script");w.className="tradingview-widget-container";
+ sc.src="https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js";sc.async=true;
+ sc.text=JSON.stringify({symbol:"INDODAX:BTCIDR",width:"100%",colorTheme:"dark",isTransparent:true,locale:"id"});
+ w.appendChild(sc);el.appendChild(w)}
 function connectBTC(){
  if(!("WebSocket" in window))return;
  let ws;try{ws=new WebSocket("wss://stream.binance.com:9443/ws/btcidr@ticker")}catch(e){return}
