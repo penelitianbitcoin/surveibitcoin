@@ -109,7 +109,6 @@ footer:after{content:"Dibuat untuk tujuan akademik";color:var(--purple)}
 .js .hero-copy{animation:rise 1.1s cubic-bezier(.16,1,.3,1) both}
 .js .hero-art{animation:rise 1.1s .25s cubic-bezier(.16,1,.3,1) both}
 @media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none}.js .hero-copy,.js .hero-art{animation:none}}
-.adm{display:none!important}.admin .adm{display:inline-flex!important}.admin #demo[hidden]{display:none!important}
 </style>
 <script>document.documentElement.classList.add("js")</script>
 </head>
@@ -140,9 +139,7 @@ footer:after{content:"Dibuat untuk tujuan akademik";color:var(--purple)}
 
  <div class="bar">
   <span class="st" id="status"></span>
-  <label class="btn adm">Muat CSV hasil survei<input type="file" id="file" accept=".csv,text/csv" hidden></label>
   <button class="btn" id="refresh" type="button">↻ Refresh sekarang</button>
-  <button class="btn adm" id="demo" type="button">Lihat data contoh</button>
  </div>
  <div class="stats" id="stats"></div>
 
@@ -236,7 +233,7 @@ function render(){
  const n=rows.length,pc=(q,v)=>{const c=col(q);return c.length?Math.round(c.filter(x=>x===v).length/c.length*100)+"%":"-"};
  $("stats").innerHTML=`<div><b>${n}</b><span>responden</span></div><div><b>${pc(4,"Penting")}</b><span>menganggap investasi penting</span></div><div><b>${pc(19,"Ya")}</b><span>tertarik membeli Bitcoin tahun depan</span></div>`;
  $("status").innerHTML=(demo?"<b>Data contoh.</b> ":"<b>Data asli:</b> "+n+" responden. ")+msg;
- $("demo").hidden=demo;arm()}
+ arm()}
 
 /* ====== SUMBER DATA ======
    Isi CSV_URL dengan link "Publikasikan ke web" (format CSV) dari Google Sheet respons. Itu cara paling stabil.
@@ -278,13 +275,11 @@ async function load(){$("refresh").disabled=true;
   rows=align(p);demo=false;live=true;
   msg="Terakhir diperbarui "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})+". Otomatis diperbarui tiap menit."}
  catch(e){if(!live){rows=makeDemo();demo=true}
-  msg=live?"Gagal memperbarui, memakai data terakhir.":"Gagal mengambil data ("+(e&&e.message||e)+"). Cek CSV_URL di kode, atau pakai tombol Muat CSV."}
+  msg=live?"Gagal memperbarui, memakai data terakhir.":"Gagal mengambil data ("+(e&&e.message||e)+"). Coba muat ulang halaman beberapa saat lagi."}
  render();$("refresh").disabled=false}
 
 /* Fade in pelan saat di-scroll: tiap judul, teks, dan kartu muncul sendiri-sendiri, bergantian.
    Kartu yang dirender ulang tiap menit (refresh data) tidak beranimasi lagi. */
-/* Tombol Muat CSV dan data contoh hanya muncul untuk admin: buka halaman dengan #admin di akhir link. */
-const setAdmin=()=>document.documentElement.classList.toggle("admin",location.hash==="#admin");setAdmin();addEventListener("hashchange",setAdmin);
 const reduceMotion=matchMedia("(prefers-reduced-motion:reduce)").matches,seen=new Set();
 const io=(!reduceMotion&&"IntersectionObserver" in window)?new IntersectionObserver(es=>{let i=0;
  es.filter(x=>x.isIntersecting).forEach(x=>{const e=x.target,d=i++*90;io.unobserve(e);
@@ -296,9 +291,6 @@ function arm(){if(!io)return;
   if(e.matches(".panel,.stats>div")){const g=e.parentElement;k=g.id+":"+[...g.children].indexOf(e);if(seen.has(k))return;e.dataset.k=k}
   e.classList.add("rv");io.observe(e)})}
 
-$("file").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;
- const r=new FileReader();r.onload=()=>{rows=align(parseCSV(String(r.result).replace(/^\uFEFF/,"")));demo=false;manual=true;msg="Dari file CSV. Pembaruan otomatis dimatikan.";render()};r.readAsText(f)});
-$("demo").addEventListener("click",()=>{rows=makeDemo();demo=true;manual=true;msg="Pembaruan otomatis dimatikan.";render()});
 $("refresh").addEventListener("click",()=>{manual=false;load()});
 render();load();setInterval(()=>{if(!manual)load()},REFRESH_MS);
 </script>
