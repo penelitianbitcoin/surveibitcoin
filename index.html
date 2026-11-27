@@ -55,8 +55,8 @@ section>h2{display:flex;align-items:center;gap:12px}
 section>h2:before{content:"";width:5px;height:27px;border-radius:9px;background:linear-gradient(var(--purple),var(--cyan))}
 .sub{color:var(--muted);margin:0 0 20px;max-width:70ch;font-size:.92rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
-.panel{min-width:0;background:linear-gradient(145deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:19px;padding:20px;box-shadow:0 9px 28px rgba(0,0,0,.09);transition:border-color .2s,transform .2s}
-.panel:hover{border-color:rgba(146,116,255,.4);transform:translateY(-2px)}
+.panel{min-width:0;background:linear-gradient(145deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:19px;padding:20px;box-shadow:0 9px 28px rgba(0,0,0,.09);transition:border-color .2s}
+.panel:hover{border-color:rgba(146,116,255,.4)}
 .panel h3{color:var(--ink);font-size:.98rem}
 .chart-kicker{font-size:.75rem;color:var(--muted);margin:-7px 0 15px}
 .vchart{height:190px;display:flex;align-items:stretch;gap:clamp(7px,2vw,17px);padding:12px 5px 0;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0,transparent 46px,var(--line) 47px,transparent 48px);overflow:hidden}
@@ -145,6 +145,9 @@ footer:after{content:"Dibuat untuk tujuan akademik";color:var(--purple)}
 #hd-btc .tradingview-widget-container{width:100%;min-height:110px}
 .hd-empty{color:#a6b0ce;font-size:.85rem;margin:14px 0 0}
 .ln{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:5px 11px;border:1px solid var(--line);border-radius:99px;font-size:.74rem;color:var(--gold)}.ln:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold)}
+html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}.lenis.lenis-stopped{overflow:hidden}
+.ht{display:block}.wm{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .08em .14em;margin:0 -.08em -.14em}.wi{display:inline-block;will-change:transform}
+.panel,.stats>div{will-change:transform}
 .mt{margin:0;color:var(--muted);font-size:.84rem;line-height:1.65}.mt b{color:var(--ink)}
 .ans{margin:0 0 12px;font-size:1rem;line-height:1.55;font-weight:500;color:var(--ink)}
 .finds{margin:0;padding-left:1.2rem;color:var(--muted);font-size:.86rem;line-height:1.6}.finds li{margin:8px 0;padding-left:4px}.finds b{color:var(--ink)}.finds a{color:var(--purple);font-weight:700;text-decoration:none}.finds a:hover{text-decoration:underline}
@@ -227,6 +230,10 @@ footer:after{content:"Dibuat untuk tujuan akademik";color:var(--purple)}
  </section>
  <footer>Sumber: survei Google Form. Data anonim dan hanya untuk keperluan akademik.</footer>
 </main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
 <script>
 /* Peta pertanyaan = urutan kolom di Google Sheets (kolom A = Timestamp, jadi pertanyaan 1 ada di kolom B). */
 const Q={
@@ -308,7 +315,7 @@ function render(){
  const n=rows.length,pc=(q,v)=>{const c=col(q);return c.length?Math.round(c.filter(x=>x===v).length/c.length*100)+"%":"-"};
  $("stats").innerHTML=`<div><b>${n}</b><span>responden</span></div><div><b>${pc(4,"Penting")}</b><span>menganggap investasi penting</span></div><div><b>${pc(19,"Ya")}</b><span>tertarik membeli Bitcoin tahun depan</span></div>`;
  $("status").innerHTML=(demo?"<b>Data contoh.</b> ":"<b>Data asli:</b> "+n+" responden. ")+msg;
- heroDash();try{extra()}catch(e){console.warn(e)}arm()}
+ heroDash();try{extra()}catch(e){console.warn(e)}arm();animCards()}
 
 /* ====== SUMBER DATA ======
    Isi CSV_URL dengan link "Publikasikan ke web" (format CSV) dari Google Sheet respons. Itu cara paling stabil.
@@ -370,7 +377,7 @@ const io=(!reduceMotion&&"IntersectionObserver" in window)?new IntersectionObser
   e.style.transitionDelay=d+"ms";e.classList.add("in");if(e.dataset.k)seen.add(e.dataset.k);
   setTimeout(()=>{e.classList.remove("rv","in");e.style.transitionDelay=""},1300+d)})},{rootMargin:"0px 0px -10% 0px"}):null;
 function arm(){if(!io)return;
- document.querySelectorAll("main h2,main .sub,.intro>h3,.intro>p,.bar,footer,.panel,.stats>div,.credit-logo,.credit-body p,.credit li").forEach(e=>{
+ document.querySelectorAll("main .sub,.intro>p,.bar,footer,.credit-logo,.credit-body p,.credit li"+(GS?"":",main h2,.intro>h3")+(MO?"":",.panel,.stats>div")).forEach(e=>{
   if(e.dataset.a)return;e.dataset.a=1;let k="";
   if(e.matches(".panel,.stats>div")){const g=e.parentElement;k=g.id+":"+[...g.children].indexOf(e);if(seen.has(k))return;e.dataset.k=k}
   e.classList.add("rv");io.observe(e)})}
@@ -391,6 +398,45 @@ function extra(){
  if(hr)L.push(`Hasil investasi yang paling banyak disebut: <b>${esc(hr[0])}</b> (${hr[1]}%).`);
  if(mi!=null)L.push(`<b>${mi}%</b> menjawab ya atau mungkin untuk berinvestasi Bitcoin dalam 1 tahun ke depan.`);
  $("s-temuan").innerHTML=card("Jawaban atas pertanyaan riset",`<p class="ans">${ans}</p><p class="mt">Skor ikut tren dirata-rata dari pertanyaan 7 dan 8, skor paham risiko dari pertanyaan 14 dan 18. Keduanya penilaian diri responden, bukan pengukuran perilaku.</p>${ln.replace("<br>","")}`)+card("Temuan utama",L.length?`<ol class="finds">${L.map(x=>`<li>${x}</li>`).join("")}</ol>`:'<p class="empty">Belum ada data.</p>')}
+const GS=!!(window.gsap&&window.ScrollTrigger&&!reduceMotion),MO=!!(window.Motion&&Motion.animate&&Motion.inView&&!reduceMotion);
+let lenis=null,stT=0;
+function splitWords(el){const out=[];
+ (function walk(node){[...node.childNodes].forEach(n=>{
+  if(n.nodeType===3){const fr=document.createDocumentFragment();
+   n.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)){fr.appendChild(document.createTextNode(" "));return}
+    const m=document.createElement("span"),i=document.createElement("span");m.className="wm";i.className="wi";i.textContent=t;m.appendChild(i);fr.appendChild(m);out.push(i)});
+   n.replaceWith(fr)}
+  else if(n.nodeType===1)walk(n)})})(el);
+ return out}
+function initMotion(){
+ if(reduceMotion)return;
+ if(window.Lenis){
+  lenis=new Lenis({duration:1.1,easing:t=>Math.min(1,1.001-Math.pow(2,-10*t))});
+  if(GS){lenis.on("scroll",ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}
+  else{const raf=t=>{lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf)}
+  document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;
+   const h=a.getAttribute("href");if(h.length<2)return;const t=document.querySelector(h);if(!t)return;
+   e.preventDefault();lenis.scrollTo(t,{offset:-90,duration:1.4});history.replaceState(null,"",h)})}
+ if(GS){gsap.registerPlugin(ScrollTrigger);
+  const h1=document.querySelector(".hero h1");
+  if(h1)gsap.from(splitWords(h1),{yPercent:115,opacity:0,duration:1,ease:"power4.out",stagger:.08,delay:.25});
+  document.querySelectorAll("main section>h2,.credit h2,.intro>h3").forEach(h=>{
+   const w=document.createElement("span");w.className="ht";while(h.firstChild)w.appendChild(h.firstChild);h.appendChild(w);h.setAttribute("aria-label",h.textContent);
+   gsap.from(splitWords(w),{yPercent:115,opacity:0,duration:.9,ease:"power4.out",stagger:.06,scrollTrigger:{trigger:h,start:"top 88%",once:true}})})}
+ if(MO&&matchMedia("(hover:hover)").matches){
+  let hov=null;const lift=(e,on)=>Motion.animate(e,{y:on?-7:0,scale:on?1.015:1},{type:"spring",stiffness:320,damping:22});
+  document.addEventListener("pointerover",ev=>{const c=ev.target.closest&&ev.target.closest(".panel,.stats>div");if(c===hov)return;
+   if(hov&&hov.isConnected)lift(hov,0);hov=c;if(c&&c.dataset.m&&c.style.opacity!=="0")lift(c,1)});
+  document.documentElement.addEventListener("mouseleave",()=>{if(hov&&hov.isConnected)lift(hov,0);hov=null})}}
+const mseen=new Set(),mobs={};
+function animCards(){
+ if(MO)document.querySelectorAll(".panel,.stats>div").forEach(e=>{
+  if(e.dataset.m)return;e.dataset.m=1;
+  const g=e.parentElement,i=[...g.children].indexOf(e),k=g.id+":"+i;
+  if(mseen.has(k))return;if(mobs[k])mobs[k]();
+  e.style.opacity=0;e.style.transform="translateY(46px) scale(.97)";
+  mobs[k]=Motion.inView(e,()=>{mobs[k]();mseen.add(k);Motion.animate(e,{opacity:[0,1],y:[46,0],scale:[.97,1]},{duration:.8,delay:(i%3)*.08,ease:[.16,1,.3,1]})},{amount:.15})});
+ if(GS){clearTimeout(stT);stT=setTimeout(()=>ScrollTrigger.refresh(),350)}}
 function heroDash(){
  const avg=(...ns)=>{const v=ns.map(mean).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null},fmt=x=>x.toFixed(1).replace(".",","),g=$("hd-gauge");
  const t=avg(7,8),p=avg(14,18);
@@ -428,7 +474,7 @@ const spy=[...document.querySelectorAll(".topnav .links a")].map(a=>[a,document.
 function onScroll(){let cur=null;spy.forEach(([a,t])=>{if(t&&t.getBoundingClientRect().top<=140)cur=a});spy.forEach(([a])=>a.classList.toggle("on",a===cur))}
 addEventListener("scroll",onScroll,{passive:true});onScroll();
 $("refresh").addEventListener("click",()=>{manual=false;load()});
-render();load();setInterval(()=>{if(!manual)load()},REFRESH_MS);
+initMotion();render();load();setInterval(()=>{if(!manual)load()},REFRESH_MS);
 </script>
 </body>
 </html>
